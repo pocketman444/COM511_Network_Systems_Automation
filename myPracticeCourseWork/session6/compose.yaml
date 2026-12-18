@@ -1,0 +1,10 @@
+services:
+  apache-1:
+    build: ../session5
+    image: com511-apache:lab
+    ports:
+      - "127.0.0.1:8081:80"
+  apache-2:
+    image: com511-apache:lab
+    ports:
+      - "127.0.0.1:8082:80"
