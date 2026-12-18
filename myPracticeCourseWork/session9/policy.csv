@@ -1,0 +1,4 @@
+scope,source,destination,protocol,port,action
+lab observation,any,firewall WAN,UDP,1194,allow
+proposed pilot,approved branch peers,firewall WAN,UDP,1194,allow
+proposed pilot,desk clients,management network,any,any,deny

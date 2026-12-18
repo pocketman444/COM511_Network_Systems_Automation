@@ -1,0 +1,31 @@
+---
+- name: Apply Apache configuration to approved lab servers
+  hosts: lab_web
+  become: true
+  gather_facts: true
+  vars:
+    packages:
+      Debian: apache2
+      RedHat: httpd
+  tasks:
+    - name: Check supported operating system
+      ansible.builtin.assert:
+        that: ansible_facts['os_family'] in packages
+    - name: Install the platform package
+      ansible.builtin.package:
+        name: "{{ packages[ansible_facts['os_family']] }}"
+        state: present
+    - name: Enable and start the web service
+      ansible.builtin.service:
+        name: "{{ packages[ansible_facts['os_family']] }}"
+        enabled: true
+        state: started
+    - name: Verify a local HTTP response
+      ansible.builtin.uri:
+        url: http://127.0.0.1/
+        status_code: [200, 403]
+      register: http_result
+    - name: Require an accessible page
+      ansible.builtin.assert:
+        that: http_result.status == 200
+        fail_msg: Apache answered but access was denied. Check the document root and permissions.
